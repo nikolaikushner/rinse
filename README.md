@@ -79,6 +79,8 @@ flowchart LR
 - network rules with options and `@@` exceptions;
 - element hiding with per-domain `#@#` exceptions;
 - `site.*` TLD wildcards, turned into page URL filters.
+- `@@…$generichide` and `$elemhide`: sites where the lists turn element hiding off, so they don't break;
+- opening a page is never blocked: a rule without a type would otherwise leave a blank tab after a tap on a link.
 
 What Safari can't express (regex rules, `$redirect`, scriptlets, procedural selectors) is dropped and counted. The output is verified with WebKit's own compiler, and each CSS selector is checked by WebKit, because a single invalid one would silently disable the 250 selectors batched with it.
 

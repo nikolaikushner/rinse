@@ -70,7 +70,7 @@ return JSON.stringify({
   state: p ? (p.className.match(/(playing|paused|buffering|unstarted|ended)-mode/) || [""])[0] : "no-player",
   adText: (document.querySelector('.ytp-ad-text, .ytp-ad-preview-text, .ytp-ad-simple-ad-badge, [class*="ad-badge"]') || {}).textContent?.trim().slice(0, 30) || "",
   pruned: page ? JSON.parse(page).pruned : null,
-  len: document.documentElement.dataset.rinseLength || null,
+  len: (() => { try { return JSON.parse(document.documentElement.dataset.rinseLengths || '{}')[new URL(location.href).searchParams.get('v')] || null; } catch { return null; } })(),
   note: !!document.querySelector('.rinse-wait--on'),
   popup: [...document.querySelectorAll('tp-yt-paper-dialog, tp-yt-iron-overlay-backdrop')].some(e => getComputedStyle(e).display !== 'none'),
   // What a click in the middle of the player would land on: the video, or a backdrop over it.

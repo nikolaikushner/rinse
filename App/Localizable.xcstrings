@@ -21,6 +21,16 @@
         }
       }
     },
+    "Ads are blocked on websites. Open youtube.com in Safari to check YouTube.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Реклама на сайтах блокируется. Откройте youtube.com в Safari, чтобы проверить YouTube."
+          }
+        }
+      }
+    },
     "All set. Safari is blocking ads.": {
       "localizations": {
         "ru": {
@@ -81,6 +91,16 @@
         }
       }
     },
+    "Hasn't run on YouTube yet. Turn it on, allow youtube.com, then open a video in Safari.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На YouTube ещё не работало. Включите расширение, разрешите youtube.com и откройте видео в Safari."
+          }
+        }
+      }
+    },
     "Help and support": {
       "localizations": {
         "ru": {
@@ -127,6 +147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Воспроизведение в фоне"
+          }
+        }
+      }
+    },
+    "Last ran on YouTube %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последний раз работало на YouTube %@"
           }
         }
       }

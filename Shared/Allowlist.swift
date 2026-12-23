@@ -12,16 +12,20 @@ enum Allowlist {
     }
 
     /// "https://www.Example.com/path" or "www.example.com" → "example.com". nil if it isn't a host.
+    /// A name typed in its own script ("пример.рф") becomes punycode, which is what Safari matches.
     static func normalize(_ input: String) -> String? {
         var text = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if let url = URL(string: text), let host = url.host, url.scheme != nil {
             text = host
+        } else if !text.unicodeScalars.allSatisfy(\.isASCII), !text.contains(" "),
+                  let host = URL(string: "https://" + text)?.host {
+            text = host.lowercased()
         }
         text = text.components(separatedBy: "/").first ?? text
         text = text.components(separatedBy: ":").first ?? text
         if text.hasPrefix("www.") { text.removeFirst(4) }
         while text.hasSuffix(".") { text.removeLast() }
-        // Content blockers want ASCII; IDN hosts arrive from Safari already in punycode.
+        // Content blockers want ASCII; anything still not ASCII here couldn't be converted.
         let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789-.")
         guard !text.isEmpty, text.contains("."), text.unicodeScalars.allSatisfy(allowed.contains),
               !text.hasPrefix("."), !text.contains("..") else { return nil }

@@ -121,11 +121,27 @@ function findSkipButton(scope) {
 // on that last second forever — seek once, and if it hasn't arrived, play the ad through
 // quickly instead. An ad stitched into the stream (m.youtube.com) shares the content's
 // timeline, so seeking would skip the video itself: play it at 16x from the start.
-// page.js publishes the real length; without page.js, the watch page's
-// <meta itemprop="duration" content="PT17M59S"> is the fallback.
+// page.js publishes the real lengths by video id; without page.js, the watch page's
+// <meta itemprop="duration" content="PT17M59S"> is the fallback. Both are checked against the
+// video in the address: YouTube also loads player data for videos that aren't playing, and
+// the meta tags stay from the first page after an in-app navigation. A wrong length would
+// make a stitched ad look separate, and the jump to "its end" would skip the video itself.
+// 0 means unknown, and an unknown ad is played quickly, which is safe either way.
+function currentVideoId() {
+  try {
+    const url = new URL(location.href);
+    return url.searchParams.get("v") || url.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{6,})/)?.[1] || "";
+  } catch { return ""; }
+}
 function contentLength() {
-  const fromPage = Number(root.dataset.rinseLength);
-  if (fromPage > 0) return fromPage;
+  const id = currentVideoId();
+  if (!id) return 0;
+  try {
+    const fromPage = Number(JSON.parse(root.dataset.rinseLengths || "{}")[id]);
+    if (fromPage > 0) return fromPage;
+  } catch {}
+  const metaId = document.querySelector("meta[itemprop='identifier'], meta[itemprop='videoId']")?.getAttribute("content");
+  if (metaId && metaId !== id) return 0;
   const iso = document.querySelector("meta[itemprop='duration']")?.getAttribute("content") || "";
   const m = iso.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
   return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
@@ -240,7 +256,11 @@ function handleAds() {
   if (!(player && v)) releaseCover();
 }
 setInterval(handleAds, 250);
-new MutationObserver(handleAds).observe(root, { attributes: true, attributeFilter: ["class"], subtree: true });
+// YouTube changes classes all over the page many times a second; only the player's own class
+// says an ad started. Everything else waits for the 250ms tick.
+new MutationObserver((mutations) => {
+  if (mutations.some((m) => m.target.classList?.contains("html5-video-player"))) handleAds();
+}).observe(root, { attributes: true, attributeFilter: ["class"], subtree: true });
 
 // --- "Ad skipped" note -----------------------------------------------------------------------
 // After a pruned or skipped ad, YouTube holds the video back for about the ad's length (seen in
@@ -285,16 +305,31 @@ const ENFORCEMENT = "ytd-enforcement-message-view-model";
 let lastPauseAt = 0;
 let enforcedAt = 0;
 let popupResumeDone = false;
+let popupClosedAt = -Infinity;
 let orphanSince = 0;
+// How far apart the popup and its pause can be reported. page.js removes the popup in the same
+// instant YouTube adds it, and the pause event arrives a moment later (or came a moment before).
+const POPUP_PAUSE_WINDOW = 1000;
 document.addEventListener("pause", (e) => {
   if (!(e.target instanceof HTMLVideoElement)) return;
   lastPauseAt = performance.now();
-  // Only a pause that lands while the popup is on the page. page.js removes that popup
-  // immediately, so a later pause (the viewer's) is left alone. One play(), not a chain:
-  // the chain was snapping the video back to play on the first pauses.
-  if (popupResumeDone || settings.siteOff || !document.querySelector(ENFORCEMENT)) return;
+  // Only a pause that lands while the popup is on the page, or right after page.js closed it.
+  // A later pause (the viewer's) is left alone. One play(), not a chain: the chain was
+  // snapping the video back to play on the first pauses.
+  const popupNow = document.querySelector(ENFORCEMENT) || performance.now() - popupClosedAt < POPUP_PAUSE_WINDOW;
+  if (popupResumeDone || settings.siteOff || !popupNow) return;
   resumePopupPause(e.target);
 }, true);
+// page.js closed a popup: one resume is allowed again, and a pause that came just before
+// the popup is undone now.
+new MutationObserver(() => {
+  popupClosedAt = performance.now();
+  popupResumeDone = false;
+  state.enforced = (state.enforced || 0) + 1;
+  const v = document.querySelector(".html5-video-player video");
+  if (v?.paused && performance.now() - lastPauseAt < POPUP_PAUSE_WINDOW) resumePopupPause(v);
+  render();
+}).observe(root, { attributes: true, attributeFilter: ["data-rinse-popup-closed"] });
 function resumePopupPause(v) {
   if (settings.siteOff || popupResumeDone || !v || !v.paused || v.ended) return;
   popupResumeDone = true;
@@ -317,7 +352,8 @@ setInterval(() => {
     render();
   } else if (!enforcement) {
     enforcedAt = 0;
-    popupResumeDone = false;
+    // Not while a just-closed popup's pause may still arrive: that resume is the one allowed.
+    if (performance.now() - popupClosedAt > POPUP_PAUSE_WINDOW) popupResumeDone = false;
   }
   // Ask page.js to close the popup in YouTube's world. A new value each time, so a popup
   // YouTube opens again is closed again.

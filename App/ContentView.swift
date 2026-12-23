@@ -10,16 +10,20 @@ struct ContentView: View {
     @State private var showSetup = false
     @AppStorage(RinseSettings.backgroundPlaybackKey, store: RinseSettings.store) private var backgroundPlayback = false
     @State private var sites = Allowlist.domains
+    @State private var youtubeSeen = RinseSettings.youtubeLastSeen
 
     /// Extensions we can see are off. On iOS the YouTube extension's state can't be read, so it isn't counted.
     private var offCount: Int { RinseExtension.allCases.filter { states[$0] == .some(false) }.count }
     private var checked: Bool { !states.isEmpty }
     private var allSet: Bool { checked && offCount == 0 }
+    /// Nothing says the YouTube extension is off, but it has never run on a YouTube page either:
+    /// it may be off (iOS can't tell us) or not allowed on youtube.com (no OS can).
+    private var youtubeUnconfirmed: Bool { youtubeSeen == nil && states[.youtube] != .some(false) }
 
     var body: some View {
         NavigationStack {
             Form {
-                StatusHeader(checked: checked, offCount: offCount)
+                StatusHeader(checked: checked, offCount: offCount, youtubeUnconfirmed: youtubeUnconfirmed)
 
                 Section {
                     if allSet && !showSetup {
@@ -33,7 +37,9 @@ struct ContentView: View {
 
                 Section {
                     ForEach(RinseExtension.allCases) { ext in
-                        ExtensionRow(ext: ext, enabled: states[ext] ?? nil, reload: reloads[ext])
+                        ExtensionRow(ext: ext, enabled: states[ext] ?? nil, reload: reloads[ext],
+                                     seen: ext == .youtube ? youtubeSeen : nil,
+                                     unconfirmed: ext == .youtube && youtubeUnconfirmed)
                     }
                 } header: {
                     Text("Extensions")
@@ -78,6 +84,7 @@ struct ContentView: View {
             // Coming back from Safari's settings or popup: extensions or the allowlist may have changed.
             if phase == .active {
                 sites = Allowlist.domains
+                youtubeSeen = RinseSettings.youtubeLastSeen
                 Task { await refresh() }
             }
         }
@@ -142,6 +149,7 @@ struct ContentView: View {
 private struct StatusHeader: View {
     let checked: Bool
     let offCount: Int
+    let youtubeUnconfirmed: Bool
 
     var body: some View {
         Section {
@@ -163,6 +171,9 @@ private struct StatusHeader: View {
     @ViewBuilder private var status: some View {
         if !checked {
             Label("Checking Safari…", systemImage: "ellipsis.circle")
+                .foregroundStyle(.secondary)
+        } else if offCount == 0 && youtubeUnconfirmed {
+            Label("Ads are blocked on websites. Open youtube.com in Safari to check YouTube.", systemImage: "checkmark.circle")
                 .foregroundStyle(.secondary)
         } else if offCount == 0 {
             Label("All set. Safari is blocking ads.", systemImage: "checkmark.seal.fill")
@@ -202,6 +213,8 @@ private struct ExtensionRow: View {
     let ext: RinseExtension
     let enabled: Bool?
     let reload: ReloadResult?
+    var seen: Date? = nil
+    var unconfirmed = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -216,9 +229,14 @@ private struct ExtensionRow: View {
                 if case .failed(let error) = reload, enabled == true {
                     Text("Safari didn't load the rules: \(error)").font(.caption).foregroundStyle(.red)
                 }
+                if let seen {
+                    Text("Last ran on YouTube \(seen, format: .relative(presentation: .named))").font(.caption).foregroundStyle(.secondary)
+                } else if unconfirmed {
+                    Text("Hasn't run on YouTube yet. Turn it on, allow youtube.com, then open a video in Safari.").font(.caption).foregroundStyle(.orange)
+                }
             }
             Spacer(minLength: 8)
-            switch enabled {
+            switch seen != nil && enabled == nil ? .some(true) : enabled {
             case .some(true):
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).accessibilityLabel("On")
             case .some(false):

@@ -8,7 +8,7 @@ device. Write the results under "Last run" at the bottom.
 ```sh
 python3 -m unittest discover -s tools/filters                               # filter compiler
 tools/tests/run-allowlist-tests.sh                                          # allowlist, incl. WebKit
-for t in content-ads content-background late-injection; do node spikes/youtube-stream/test/$t.mjs; done
+for t in content-ads content-background late-injection page-prune; do node spikes/youtube-stream/test/$t.mjs; done
 swift tools/filters/validate.swift Extensions/Blockers/*/blockerList.json   # WebKit accepts the rules
 swift tools/filters/try-url.swift https://adblock.turtlecute.org/ --wait 30 --text | grep -o "Total.*not blocked"
 tools/filters/regression.sh /tmp/rinse-regression                           # 12 sites, with vs without

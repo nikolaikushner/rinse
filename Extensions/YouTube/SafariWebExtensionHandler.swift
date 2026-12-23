@@ -12,7 +12,8 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         let host = (message?["host"] as? String).flatMap(Allowlist.normalize)
 
         func reply(_ body: [String: Any]) {
-            logger.info("message \(type ?? "nil", privacy: .public) → \(String(describing: body), privacy: .public)")
+            // The message type only: the reply names the site, and that stays out of the system log.
+            logger.info("message \(type ?? "nil", privacy: .public) answered")
             let response = NSExtensionItem()
             response.userInfo = [SFExtensionMessageKey: body]
             context.completeRequest(returningItems: [response], completionHandler: nil)
@@ -20,6 +21,8 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
 
         switch type {
         case "getSettings":
+            // Only content.js on a YouTube page asks for this: the extension is on and allowed there.
+            RinseSettings.youtubeLastSeen = Date()
             reply([
                 "backgroundPlayback": RinseSettings.backgroundPlayback,
                 "siteOff": host.map { Allowlist.contains($0) } ?? false,

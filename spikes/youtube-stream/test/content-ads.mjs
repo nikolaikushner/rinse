@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-function scenario({ videoLength, adDuration, metaDuration }) {
+function scenario({ videoLength, adDuration, metaDuration, lengthOf = "vid" }) {
   const video = { currentTime: 1, duration: adDuration, muted: false, playbackRate: 1, paused: false, ended: false, setAttribute() {}, removeAttribute() {} };
   let skipClicks = 0, navClicks = 0;
   const button = (label, inAdUi, onClick) => ({
@@ -28,7 +28,7 @@ function scenario({ videoLength, adDuration, metaDuration }) {
   };
   const intervals = [];
   const document = {
-    documentElement: { dataset: videoLength ? { rinseLength: String(videoLength) } : {}, append() {} },
+    documentElement: { dataset: videoLength ? { rinseLengths: JSON.stringify({ [lengthOf]: videoLength }) } : {}, append() {} },
     head: { append() {} },
     body: { append() {} },
     hidden: false,
@@ -44,7 +44,8 @@ function scenario({ videoLength, adDuration, metaDuration }) {
     querySelectorAll: () => (adShowing ? [navButton, skipButton] : [navButton]),
   };
   const ctx = {
-    document, console: { log() {} }, performance, JSON,
+    document, console: { log() {} }, performance, JSON, URL,
+    location: { href: "https://www.youtube.com/watch?v=vid" },
     window: { addEventListener() {} },
     browser: {
       runtime: { getURL: (p) => p, sendMessage: async () => ({ ok: true }) },
@@ -69,6 +70,9 @@ function scenario({ videoLength, adDuration, metaDuration }) {
 
 const separate = scenario({ videoLength: 234, adDuration: 15 });
 const stitched = scenario({ videoLength: 234, adDuration: 234 });
+// The only length page.js has is another video's (a hover preview, the next video). The ad is
+// stitched into a 234s stream: jumping to "its end" would skip the video itself.
+const otherVideo = scenario({ videoLength: 15, adDuration: 234, lengthOf: "other" });
 // page.js didn't run: the length comes from the watch page's meta tag (3m54s = 234s).
 const fromMeta = scenario({ adDuration: 62, metaDuration: "PT3M54S" });
 const checks = {
@@ -77,6 +81,7 @@ const checks = {
   "separate ad not sped up": separate.during.rate === 1,
   "stitched ad at 16x": stitched.during.rate === 16,
   "stitched ad not seeked": stitched.during.t === 1,
+  "another video's length is ignored: no jump, 16x": otherVideo.during.t === 1 && otherVideo.during.rate === 16,
   "Skip pressed once": separate.during.skipClicks === 1,
   "player covered while the ad plays": separate.during.cover && stitched.during.cover,
   "without page.js, meta length still lets it jump": fromMeta.during.t > 61 && fromMeta.during.rate === 1,

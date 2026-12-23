@@ -126,5 +126,52 @@ class CosmeticRules(unittest.TestCase):
         self.assertEqual([r["action"]["type"] for r in out], ["block"])
 
 
+
+class StyleInjection(unittest.TestCase):
+    def test_selector_with_a_style_block_is_skipped(self):
+        out, skipped = compile_lines("site.com##.ad {display:none;}", "site.com##.promo")
+        self.assertEqual(skipped["style-injection"], 1)
+        self.assertEqual(out[0]["action"]["selector"], ".promo")
+
+
+class HideExceptions(unittest.TestCase):
+    def test_generichide_sits_between_generic_and_site_selectors(self):
+        out, skipped = compile_lines("##.ad", "site.com##.promo", "@@||site.com^$generichide")
+        self.assertFalse(skipped)
+        self.assertEqual([r["action"]["type"] for r in out], ["css-display-none", "ignore-previous-rules", "css-display-none"])
+        self.assertEqual(out[0]["action"]["selector"], ".ad")
+        self.assertEqual(out[1]["trigger"], {"url-filter": ".*", "if-domain": ["*site.com"]})
+        self.assertEqual(out[2]["action"]["selector"], ".promo")
+
+    def test_elemhide_comes_after_every_selector(self):
+        out, _ = compile_lines("@@||site.com^$elemhide", "##.ad", "site.com##.promo")
+        self.assertEqual([r["action"]["type"] for r in out], ["css-display-none", "css-display-none", "ignore-previous-rules"])
+
+    def test_everywhere_but_one_site_counts_as_generic(self):
+        out, _ = compile_lines("~other.com##.ad", "@@||site.com^$generichide")
+        self.assertEqual([r["action"]["type"] for r in out], ["css-display-none", "ignore-previous-rules"])
+
+    def test_path_pattern_matches_the_page_url(self):
+        out, _ = compile_lines("##.ad", "@@||bing.com/search?$generichide")
+        self.assertEqual(out[1]["trigger"], {"url-filter": r"^[^:]+://+([^:/]+\.)?bing\.com/search\?"})
+
+    def test_network_only_blocker_drops_it_without_counting_a_skip(self):
+        out, skipped = compile_lines("@@||site.com^$generichide", cosmetic=False)
+        self.assertEqual((out, dict(skipped)), ([], {}))
+
+
+class Navigation(unittest.TestCase):
+    def test_network_only_blocker_never_blocks_opening_a_page(self):
+        rules = c.Rules()
+        c.parse_list("||ads.com^\n@@||ads.com/ok", rules, True, False)
+        out = c.emit(rules, allow_navigation=True)
+        self.assertEqual(out[-1], c.ALLOW_NAVIGATION)
+        self.assertEqual(len(out), 3)
+
+    def test_off_by_default_so_selectors_keep_working(self):
+        out, _ = compile_lines("||ads.com^", "##.ad")
+        self.assertNotIn(c.ALLOW_NAVIGATION, out)
+
+
 if __name__ == "__main__":
     unittest.main()
