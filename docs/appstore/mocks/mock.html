@@ -61,6 +61,17 @@
   .g4 { background: linear-gradient(160deg, #e0eafc, #9bb5d8 50%, #3a4a6b); }
   .g5 { background: linear-gradient(160deg, #ffe259, #ffa751 55%, #b24592); }
 
+  /* The video page is dark, like most players. */
+  body.video { background: #0f0f11; color: #f2f2f3; }
+  .video .bar { border-bottom-color: #232326; }
+  .video .search { background: #1c1c1f; color: #8a8a90; }
+  .video .logo i { background: linear-gradient(135deg, #5b6cff, #9b5bff); }
+  .video .meta, .video .channel span, .video .item span { color: #9a9aa0; }
+  .video .follow { background: #f2f2f3; color: #0f0f11; }
+  .video .actions span { background: #222226; }
+  .video .player { border-radius: 0; }
+  .video .thumb { border-radius: 12px; }
+
   /* Desktop layout: player on the left, list on the right. */
   .desktop .layout { display: grid; grid-template-columns: 1fr 380px; gap: 24px; padding: 20px 28px; }
   .desktop .player { border-radius: 14px; }
@@ -116,6 +127,7 @@ const dur = ["12:41", "3:02:15", "8:16", "4:55", "10:03"];
 const root = document.getElementById("root");
 
 if (view === "video") {
+  document.body.classList.add("video");
   document.body.classList.toggle("desktop", layout === "desktop");
   const player = `<div class="player"><div class="scene"><div class="sun"></div><div class="m1"></div><div class="m2"></div><div class="m3"></div></div>
     <div class="noads"><i></i>${T.noads}</div>

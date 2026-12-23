@@ -12,10 +12,13 @@ ROOT = Path(__file__).resolve().parents[2]
 REPO = "https://github.com/nikolaikushner/rinse/blob/main/docs/appstore/screenshots"
 
 CAPTIONS = {
-    "en": {1: "Videos without ads", 2: "Websites without the clutter", 3: "Off on any site in one tap",
-           "3mac": "Off on any site in one click", 4: "Set up in a minute"},
-    "ru": {1: "Видео без рекламы", 2: "Сайты без лишнего", 3: "Выключается в одно касание",
-           "3mac": "Выключается в один клик", 4: "Настройка за минуту"},
+    "en": ["Videos without ads", "Nothing to skip", "Websites without the clutter", "Off on any site in one tap", "Set up in a minute"],
+    "ru": ["Видео без рекламы", "Нечего пропускать", "Сайты без лишнего", "Выключается в одно касание", "Настройка за минуту"],
+}
+# The Mac set has no second half of the hero and no app shot, and says "click".
+MAC = {
+    "en": ["Videos without ads", "Websites without the clutter", "Off on any site in one click"],
+    "ru": ["Видео без рекламы", "Сайты без лишнего", "Выключается в один клик"],
 }
 DEVICES = [("iphone", "iPhone", "6.9″ · 1320 × 2868"), ("ipad", "iPad", "13″ · 2064 × 2752"), ("mac", "Mac", "2880 × 1800")]
 UI = {
@@ -30,11 +33,11 @@ for lang in ("en", "ru"):
     groups = []
     for device, name, size in DEVICES:
         figures = []
-        for n in range(1, 5):
+        for n in range(1, 6):
             preview = ROOT / f"docs/appstore/previews/{lang}/{device}-{n}.jpg"
             if not preview.exists():
                 continue
-            caption = CAPTIONS[lang]["3mac" if (n == 3 and device == "mac") else n]
+            caption = (MAC if device == "mac" else CAPTIONS)[lang][n - 1]
             figures.append(
                 f'<figure><a href="{REPO}/{lang}/{device}-{n}.png" title="{escape(UI[lang]["open"])}">'
                 f'<img src="previews/{lang}/{device}-{n}.jpg" alt="{escape(caption)}" loading="lazy"></a>'

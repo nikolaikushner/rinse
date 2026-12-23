@@ -11,8 +11,8 @@ settings:
   base:
     DEVELOPMENT_TEAM: S37Z4QU5FT
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: 2
     SWIFT_VERSION: "5.0"
     # Xcode's debug dylib (for previews) leaves content-blocker extensions hanging at launch:
     # Safari's reload times out with SFErrorDomain 3 and never reaches beginRequest.
@@ -27,7 +27,14 @@ targets:
     type: application
     platform: [iOS, macOS]
     sources:
-      - App
+      - path: App
+        excludes: ["AppIcon.icon"]
+      # The layered Liquid Glass icon (Icon Composer document): one file, not a folder of resources.
+      # The PNGs in Assets.xcassets/AppIcon.appiconset stay as the fallback; scripts/make-icons.swift
+      # makes them, and the extension's and the site's icons, from this document.
+      - path: App/AppIcon.icon
+        type: file
+        buildPhase: resources
       - Shared
       - path: Config/PrivacyInfo.xcprivacy
         buildPhase: resources

@@ -18,7 +18,13 @@ struct ContentView: View {
     private var allSet: Bool { checked && offCount == 0 }
     /// Nothing says the YouTube extension is off, but it has never run on a YouTube page either:
     /// it may be off (iOS can't tell us) or not allowed on youtube.com (no OS can).
-    private var youtubeUnconfirmed: Bool { youtubeSeen == nil && states[.youtube] != .some(false) }
+    private var youtubeUnconfirmed: Bool {
+        #if DEBUG
+        // App Store screenshots show a finished setup, not the "open YouTube once" reminder.
+        if ProcessInfo.processInfo.arguments.contains("-RinseScreenshots") { return false }
+        #endif
+        return youtubeSeen == nil && states[.youtube] != .some(false)
+    }
 
     var body: some View {
         NavigationStack {

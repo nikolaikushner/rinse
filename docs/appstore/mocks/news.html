@@ -1,0 +1,160 @@
+<!doctype html>
+<!-- A drawn news site for App Store screenshots, rendered by tools/filters/try-url.swift.
+     ?layout=phone|desktop  &ads=1|0  &lang=en|ru  &popup=1 (the Rinse menu on top)
+     The paper is made up: no real publication's name, logo or layout. -->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color: #111; background: #fff; overflow: hidden; }
+  .serif { font-family: "New York", ui-serif, Georgia, "Times New Roman", serif; }
+
+  /* Masthead */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; font-size: 12px; color: #555; }
+  .top .sub { padding: 6px 12px; border-radius: 4px; background: #111; color: #fff; font-weight: 600; }
+  .mast { text-align: center; padding: 2px 16px 12px; font-size: 30px; font-weight: 800; letter-spacing: -.01em; }
+  .nav { display: flex; gap: 18px; padding: 10px 16px; border-top: 1px solid #111; border-bottom: 1px solid #ddd; font-size: 12px; font-weight: 600;
+         text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; overflow: hidden; }
+  .nav span:first-child { color: #0a5bd3; }
+  .ticker { display: flex; gap: 18px; padding: 8px 16px; background: #f6f6f4; font-size: 12px; white-space: nowrap; overflow: hidden; }
+  .ticker b { font-weight: 600; margin-right: 5px; }
+  .up { color: #0a7d38; } .down { color: #c0271c; }
+
+  /* Stories */
+  .lead { padding: 16px; }
+  .kicker { color: #0a5bd3; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+  .lead h1 { font-size: 27px; line-height: 1.12; margin: 0 0 10px; font-weight: 700; }
+  .lead p { margin: 0 0 12px; color: #444; font-size: 15px; }
+  .by { color: #777; font-size: 12px; }
+  .photo { position: relative; overflow: hidden; border-radius: 3px; aspect-ratio: 16 / 9; margin-bottom: 14px; }
+  .city { background: linear-gradient(#1b2a52 0%, #3f5fa8 45%, #f2a66b 82%, #ffd9a0 100%); }
+  .city i, .city u { position: absolute; left: 0; right: 0; bottom: 0; }
+  .city i { height: 52%; background: #16203f; clip-path: polygon(0 60%, 6% 60%, 6% 30%, 13% 30%, 13% 55%, 20% 55%, 20% 12%, 27% 12%, 27% 48%, 35% 48%, 35% 26%, 43% 26%, 43% 62%, 52% 62%, 52% 4%, 58% 4%, 58% 40%, 67% 40%, 67% 22%, 75% 22%, 75% 58%, 84% 58%, 84% 34%, 92% 34%, 92% 64%, 100% 64%, 100% 100%, 0 100%); }
+  .city u { height: 30%; background: #0b1128; clip-path: polygon(0 50%, 10% 50%, 10% 20%, 18% 20%, 18% 60%, 30% 60%, 30% 30%, 40% 30%, 40% 70%, 55% 70%, 55% 25%, 63% 25%, 63% 55%, 78% 55%, 78% 15%, 86% 15%, 86% 60%, 100% 60%, 100% 100%, 0 100%); }
+  .city::after { content: ""; position: absolute; width: 16%; aspect-ratio: 1; border-radius: 50%; left: 66%; top: 46%; background: radial-gradient(#fff3d0, #ffc978 60%, rgba(255,201,120,0) 72%); }
+  .list { padding: 0 16px; }
+  .story { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid #e4e4e0; }
+  .story h3 { margin: 0 0 6px; font-size: 17px; line-height: 1.2; font-weight: 700; }
+  .story p { margin: 0; color: #666; font-size: 13px; }
+  .story .pic { flex: none; width: 104px; height: 78px; border-radius: 3px; }
+  .p1 { background: linear-gradient(150deg, #dfe9f3, #7b9cc4 55%, #2c3e63); }
+  .p2 { background: linear-gradient(150deg, #c9f0d6, #4fae8a 55%, #1d4d4f); }
+  .p3 { background: linear-gradient(150deg, #ffe1c2, #e58b5e 55%, #7a2f3e); }
+  .p4 { background: linear-gradient(150deg, #e8e2ff, #8a7fd6 55%, #2d2a66); }
+  .p5 { background: linear-gradient(150deg, #fff3b8, #e7b94c 55%, #8a5a17); }
+  .section { margin: 6px 16px 0; padding-top: 12px; border-top: 3px solid #111; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+
+  /* Ads, as pages carry them today: "Sponsored" cards with a picture, a pitch and a button. */
+  .ad { position: relative; margin: 12px 16px; border: 1px solid #dcdcd6; border-radius: 8px; overflow: hidden; background: #f7f7f4; color: #111;
+        display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 6px; padding: 12px 14px; font-weight: 700; letter-spacing: -.01em; }
+  .ad::before { content: attr(data-label); position: absolute; right: 8px; top: 8px; padding: 2px 7px; border-radius: 4px; background: rgba(255,255,255,.9);
+                color: #555; font-size: 10px; font-weight: 600; }
+  .ad::after { content: ""; position: absolute; left: 0; right: 0; top: 0; }
+  .ad small { font-weight: 400; color: #555; font-size: 13px; }
+  .ad .cta { padding: 7px 16px; border-radius: 6px; background: #111; color: #fff; font-size: 12px; font-weight: 600; margin-top: 2px; }
+  .a1 { height: 92px; flex-direction: row; align-items: center; justify-content: flex-start; padding-left: 108px; font-size: 16px; }
+  .a1::after { right: auto; bottom: 0; width: 92px; background: linear-gradient(135deg, #ff8a5c, #e0436b); }
+  .a2 { height: 270px; font-size: 20px; line-height: 1.15; }
+  .a2::after { height: 150px; background: linear-gradient(150deg, #ffd27a, #f0803c 60%, #b5452e); }
+  .a3 { height: 210px; font-size: 18px; line-height: 1.15; }
+  .a3::after { height: 100px; background: linear-gradient(150deg, #9fb7ff, #5b6ee8 60%, #3a2f9c); }
+  .a4 { height: 600px; margin: 0 0 16px; font-size: 22px; line-height: 1.15; }
+  .a4::after { height: 430px; background: linear-gradient(170deg, #7de3d1, #2f9bd6 55%, #2a4fb0); }
+  .sticky { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; border-radius: 0; border-width: 1px 0 0; height: 70px; background: #fff; font-size: 14px;
+            flex-direction: row; align-items: center; justify-content: space-between; box-shadow: 0 -4px 18px rgba(0,0,0,.14); }
+  .sticky::before { position: static; order: -1; background: #eee; }
+  .noads .ad { display: none; }
+
+  /* Desktop */
+  .desktop .top, .desktop .nav, .desktop .ticker { padding-left: 48px; padding-right: 48px; }
+  .desktop .nav { justify-content: center; gap: 30px; font-size: 13px; }
+  .desktop .mast { font-size: 46px; padding-bottom: 16px; }
+  .desktop .a1 { margin: 16px auto; width: 970px; height: 100px; font-size: 20px; }
+  .desktop .grid { display: grid; grid-template-columns: 1.55fr 1fr 300px; gap: 32px; padding: 20px 48px; }
+  .desktop.noads .grid { grid-template-columns: 1.7fr 1fr; }
+  .desktop .lead, .desktop .list { padding: 0; }
+  .desktop .lead h1 { font-size: 38px; }
+  .desktop .lead p { font-size: 17px; }
+  .desktop .section { margin: 0; }
+  .desktop .ad.a2, .desktop .ad.a3 { margin: 16px 0; }
+  .desktop .sticky { display: none; }
+
+  /* The Rinse menu on top of the page */
+  .dim { position: fixed; inset: 0; background: rgba(0, 0, 0, .3); }
+  .sheet { position: fixed; left: 10px; right: 10px; bottom: 12px; border-radius: 26px; background: rgba(250,250,252,.98);
+           box-shadow: 0 -6px 40px rgba(0,0,0,.25); padding: 18px 18px 22px; }
+  .sheet .grab { width: 38px; height: 5px; border-radius: 3px; background: #c7c7cc; margin: -6px auto 14px; }
+  .sheet .exts { color: #6e6e73; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; margin: 0 4px 10px; }
+  .card { background: #fff; border-radius: 16px; padding: 16px 16px 18px; }
+  .head { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+  .head img { width: 36px; height: 36px; }
+  .site { margin: 14px 0 2px; font-weight: 700; font-size: 17px; }
+  .status { margin: 0 0 14px; color: #1a7f37; font-size: 15px; }
+  .btn { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: #e5e5ea; color: #1c1c1e; font: 600 16px -apple-system, sans-serif; }
+  .note { color: #6e6e73; font-size: 13px; margin: 12px 4px 0; }
+  .desktop .sheet { left: auto; right: 130px; top: 10px; bottom: auto; width: 340px; border-radius: 16px; padding: 14px; box-shadow: 0 12px 50px rgba(0,0,0,.3); }
+  .desktop .sheet .grab, .desktop .sheet .exts { display: none; }
+  .desktop .card { padding: 4px; }
+  .desktop .dim { background: rgba(0,0,0,.14); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const desktop = q.get("layout") === "desktop", ru = q.get("lang") === "ru", ads = q.get("ads") !== "0", popup = q.get("popup") === "1";
+const T = ru ? {
+  name: "Меридиан", date: "Среда, 23 декабря", sub: "Подписаться", nav: ["Главное", "Мир", "Бизнес", "Рынки", "Технологии", "Наука", "Культура", "Мнения"],
+  tick: [["Индекс A", "+0,84%", 1], ["Индекс B", "−0,31%", 0], ["Нефть", "+1,12%", 1], ["Золото", "+0,27%", 1], ["Евро", "−0,09%", 0], ["Облигации", "+0,05%", 1]],
+  kicker: "Экономика", h1: "Города перестраивают центр: меньше офисов, больше жилья", lead: "Пустующие башни превращают в квартиры. Мэры говорят, что это вернёт жизнь на улицы, застройщики считают расходы.",
+  by: "Анна Лебедева · 6 минут чтения", more: "Ещё новости",
+  stories: [["Технологии", "Новые батареи заряжаются за десять минут", "Первые автомобили с ними выйдут уже весной."],
+            ["Наука", "Океан запоминает жару дольше, чем думали", "Учёные проследили тёплые течения за сорок лет."],
+            ["Рынки", "Малые компании обгоняют гигантов", "Инвесторы ищут рост за пределами первой десятки."],
+            ["Культура", "Кино возвращается в маленькие залы", "Кинотеатры на сто мест собирают аншлаги."],
+            ["Мир", "Поезда вместо самолётов: Европа меняет привычки", "Ночные маршруты открывают один за другим."]],
+  ad: "Реклама", a1: "Зимняя распродажа: скидки до 70%", a2: ["Кроссовки, которые выбирают бегуны", "Бесплатная доставка до пятницы"], a3: ["Кредит наличными за 5 минут", "Решение онлайн, без справок"], a4: ["Отпуск у моря", "от 19 900 ₽"],
+  sticky: "Игра года: скачайте бесплатно", cta: "Подробнее", cta2: "Оформить",
+  site: "meridian.example", on: "Rinse блокирует рекламу на этом сайте", off: "Выключить на этом сайте", exts: "Расширения", hint: "Сайт сломался? Выключите Rinse только на нём.",
+} : {
+  name: "The Meridian", date: "Wednesday, December 23", sub: "Subscribe", nav: ["Top Stories", "World", "Business", "Markets", "Tech", "Science", "Culture", "Opinion"],
+  tick: [["Index A", "+0.84%", 1], ["Index B", "−0.31%", 0], ["Crude", "+1.12%", 1], ["Gold", "+0.27%", 1], ["Euro", "−0.09%", 0], ["Bonds", "+0.05%", 1]],
+  kicker: "Economy", h1: "Cities Rethink Downtown: Fewer Offices, More Homes", lead: "Empty towers are turning into apartments. Mayors say it will bring streets back to life. Developers are counting the cost.",
+  by: "By Anna Reed · 6 min read", more: "More news",
+  stories: [["Tech", "New Batteries Charge in Ten Minutes", "The first cars to use them arrive this spring."],
+            ["Science", "The Ocean Remembers Heat Longer Than Thought", "Researchers traced warm currents across forty years."],
+            ["Markets", "Small Companies Outrun the Giants", "Investors look for growth beyond the top ten."],
+            ["Culture", "Movies Return to Small Rooms", "Hundred-seat theaters are selling out."],
+            ["World", "Trains Over Planes: Europe Changes Its Habits", "Night routes are opening one after another."]],
+  ad: "Sponsored", a1: "Winter sale: up to 70% off", a2: ["The sneakers runners pick", "Free shipping until Friday"], a3: ["Cash loan in 5 minutes", "Decision online, no paperwork"], a4: ["A week by the sea", "from $399"],
+  sticky: "Game of the year: free download", cta: "Learn more", cta2: "Apply",
+  site: "meridian.example", on: "Rinse is blocking ads on this site", off: "Turn off on this site", exts: "Extensions", hint: "Site broken? Turn Rinse off just there.",
+};
+const ad = (cls, html) => `<div class="ad ${cls}" data-label="${T.ad}">${html}</div>`;
+const a1 = ad("a1", T.a1), a2 = ad("a2", `${T.a2[0]}<small>${T.a2[1]}</small><span class="cta">${T.cta}</span>`);
+const a3 = ad("a3", `${T.a3[0]}<small>${T.a3[1]}</small><span class="cta">${T.cta2}</span>`), a4 = ad("a4", `${T.a4[0]}<small>${T.a4[1]}</small><span class="cta">${T.cta}</span>`);
+const story = ([k, h, p], i) => `<div class="story"><div><div class="kicker">${k}</div><h3 class="serif">${h}</h3><p>${p}</p></div><div class="pic p${i + 1}"></div></div>`;
+const head = `<div class="top"><span>${T.date}</span><span class="sub">${T.sub}</span></div><div class="mast serif">${T.name}</div>
+  <div class="nav">${T.nav.map(n => `<span>${n}</span>`).join("")}</div>
+  <div class="ticker">${T.tick.map(([n, v, up]) => `<span><b>${n}</b><span class="${up ? "up" : "down"}">${v}</span></span>`).join("")}</div>`;
+const lead = `<div class="lead"><div class="photo city"><i></i><u></u></div><div class="kicker">${T.kicker}</div><h1 class="serif">${T.h1}</h1><p>${T.lead}</p><div class="by">${T.by}</div></div>`;
+const s = T.stories.map(story);
+document.body.className = (desktop ? "desktop" : "") + (ads ? "" : " noads");
+let page;
+if (desktop) {
+  page = head + a1 + `<div class="grid"><div>${lead}${a3}<div class="list">${s[3]}${s[4]}</div></div>
+    <div class="list"><div class="section">${T.more}</div>${s[0]}${s[1]}${s[2]}${a2}${s[3]}${s[4]}${s[0]}</div>${ads ? `<div>${a4}${a3}</div>` : ""}</div>`;
+} else {
+  page = head + a1 + lead + a2 + `<div class="section">${T.more}</div><div class="list">${s[0]}${s[1]}</div>` + a3 + `<div class="list">${s[2]}${s[3]}${s[4]}${s[0]}${s[1]}</div>`
+       + ad("sticky", `${T.sticky}<span class="cta">${T.cta}</span>`);
+}
+if (popup) page += `<div class="dim"></div><div class="sheet"><div class="grab"></div><div class="exts">${T.exts}</div>
+  <div class="card"><div class="head"><img src="../raw/icon.png" alt="">Rinse</div><div class="site">${T.site}</div><p class="status">${T.on}</p><button class="btn">${T.off}</button></div>
+  <p class="note">${T.hint}</p></div>`;
+document.getElementById("root").innerHTML = page;
+</script>
+</body>
+</html>

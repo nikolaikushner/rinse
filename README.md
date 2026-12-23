@@ -14,13 +14,13 @@
   <img alt="Safari" src="https://img.shields.io/badge/Safari-Web%20Extension%20%2B%20Content%20Blockers-1ec8e6">
   <img alt="Rules" src="https://img.shields.io/badge/rules-143k-34c759">
   <img alt="Swift" src="https://img.shields.io/badge/Swift-SwiftUI-f05138">
-  <img alt="Mac App Store" src="https://img.shields.io/badge/Mac%20App%20Store-v1.0-0a84ff">
+  <img alt="App Store" src="https://img.shields.io/badge/App%20Store-v1.0-0a84ff">
   <img alt="License" src="https://img.shields.io/badge/license-sale%20by%20author%20only-blue">
 </p>
 
 ---
 
-Rinse 1.0 is on the [Mac App Store](https://apps.apple.com/app/rinse-ad-blocker-for-safari/id6827144226?mt=12) for macOS 15 and later. iPhone and iPad are still in review; the same purchase will cover them.
+Rinse 1.0 is on the [App Store](https://apps.apple.com/app/rinse-ad-blocker-for-safari/id6827144226) for iPhone and iPad (iOS 18 and later) and for Mac (macOS 15 and later). One purchase covers all three.
 
 Rinse is a Safari extension app in the spirit of [Vinegar](https://andadinosaur.com/vinegar), with a site-wide ad blocker built in.
 
@@ -99,7 +99,7 @@ scripts/run.sh ios     # build and install on a connected, unlocked iPhone or iP
 
 Or run `xcodegen generate && open Rinse.xcodeproj` and use the `Rinse_iOS` / `Rinse_macOS` schemes. `Rinse.xcodeproj` is generated and not committed.
 
-### Release to TestFlight
+### Release to App Store Connect
 
 ```sh
 scripts/release.sh          # archive iOS + macOS, sign for App Store Connect, upload
@@ -154,7 +154,7 @@ To see Rinse's state on a YouTube page, run `localStorage.setItem("rinse-debug",
 | `Extensions/Blockers/{Ads,Privacy,Cosmetic}/` | Content blockers; `blockerList.json` is generated, don't edit it by hand |
 | `filters/` | `sources.json` (which lists go into which blocker), `rinse.txt` (our own rules), `invalid-selectors.txt` |
 | `tools/filters/` | Filter compiler, its tests, and WebKit-based validators |
-| `scripts/` | `run.sh`, `update-filters.sh`, icon generator |
+| `scripts/` | `run.sh`, `update-filters.sh`, `release.sh`, icon generator (`make-icons.swift`, renders `App/AppIcon.icon`) |
 | `site/` | Website for GitHub Pages: landing, privacy policy, support (EN + RU) |
 | `Config/PrivacyInfo.xcprivacy` | Privacy manifest bundled in the app and every extension |
 | `docs/appstore/` | App Store listing (EN + RU), review notes, screenshots and their gallery (`gallery.html`); built by `tools/appstore/make-screenshots.sh` and `gallery.py` |
@@ -163,7 +163,7 @@ To see Rinse's state on a YouTube page, run `localStorage.setItem("rinse-debug",
 
 ## Status and limitations
 
-Rinse 1.0 is on the Mac App Store. It has been tested on an iPhone 14 Plus and a Mac, and not yet on iPad. iPhone and iPad are not in the store yet.
+Rinse 1.0 is on the App Store for iPhone, iPad and Mac. It has been tested on an iPhone 14 Plus and a Mac, and not yet on iPad.
 
 - **Content blockers can only hide or block.** They can't rewrite styles, so a site that reserves space for an ad (such as the empty strip above HDrezka's header) keeps the gap.
 - **No scriptlets.** Filters that need JavaScript on arbitrary sites are skipped, because running scripts everywhere would require "access to all websites".
@@ -187,7 +187,7 @@ Inspired by Vinegar by And a Dinosaur. Rinse is not affiliated with YouTube or G
 <details>
 <summary><b>По-русски</b></summary>
 
-**Rinse 1.0** уже в [Mac App Store](https://apps.apple.com/app/rinse-ad-blocker-for-safari/id6827144226?mt=12) для macOS 15 и новее. iPhone и iPad ещё на проверке.
+**Rinse 1.0** уже в [App Store](https://apps.apple.com/app/rinse-ad-blocker-for-safari/id6827144226) для iPhone и iPad (iOS 18 и новее) и для Mac (macOS 15 и новее). Одна покупка на все три устройства.
 
 **Rinse** — набор расширений Safari для iPhone, iPad и Mac.
 
@@ -198,6 +198,6 @@ Inspired by Vinegar by And a Dinosaur. Rinse is not affiliated with YouTube or G
 
 Сборка: `scripts/run.sh mac` или `scripts/run.sh ios`. Затем включите все четыре расширения в настройках Safari и один раз откройте приложение Rinse.
 
-**Лицензия.** Та же покупка покроет iPhone и iPad, когда их версии одобрят. Продавать Rinse и выкладывать его в магазин приложений может только автор. Себе собрать для личного пользования можно. Название «Rinse» и иконка в эту лицензию не входят. Списки EasyList, EasyPrivacy и RU AdList чужие, и их лицензии по-прежнему разрешают другим ими пользоваться.
+**Лицензия.** Продавать Rinse и выкладывать его в магазин приложений может только автор. Себе собрать для личного пользования можно. Название «Rinse» и иконка в эту лицензию не входят. Списки EasyList, EasyPrivacy и RU AdList чужие, и их лицензии по-прежнему разрешают другим ими пользоваться.
 
 </details>
